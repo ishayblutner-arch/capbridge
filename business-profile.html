@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapBridge — צעצועי בועז</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A96E;--gold-dim:#7A5E35;--gp:rgba(201,169,110,0.08);
+  --dark:#080C10;--dark-2:#0E1419;--dark-3:#141C24;
+  --text:#E8E4DC;--muted:#8A8A8A;
+  --border:rgba(201,169,110,0.15);--bb:rgba(201,169,110,0.35);
+  --green:#4CAF7D;--red:#E05C5C;
+}
+body{font-family:'Heebo',sans-serif;background:var(--dark);color:var(--text);direction:rtl;min-height:100vh}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(201,169,110,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(201,169,110,0.025) 1px,transparent 1px);background-size:60px 60px}
+
+nav{position:fixed;top:0;width:100%;z-index:100;padding:0 60px;height:58px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(8,12,16,0.9);backdrop-filter:blur(16px)}
+.logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--gold);letter-spacing:0.05em;text-decoration:none}
+.logo span{color:var(--text);font-weight:400}
+.nav-r{display:flex;align-items:center;gap:14px}
+.tag-live{font-size:9px;font-weight:500;letter-spacing:0.15em;color:var(--green);border:1px solid rgba(76,175,125,0.3);padding:3px 10px}
+.btn-back{font-size:12px;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.btn-back:hover{color:var(--gold)}
+
+/* HERO */
+.hero{position:relative;z-index:1;padding:100px 60px 0;max-width:1100px;margin:0 auto}
+.biz-header{display:flex;gap:28px;align-items:flex-start;margin-bottom:32px;flex-wrap:wrap}
+.biz-logo{width:72px;height:72px;background:var(--dark-3);border:1px solid var(--bb);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.biz-info{flex:1}
+.biz-sector{font-size:9px;font-weight:500;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.biz-name{font-family:'Playfair Display',serif;font-size:36px;font-weight:400;line-height:1.1;margin-bottom:8px}
+.biz-meta{display:flex;gap:16px;flex-wrap:wrap}
+.meta-item{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.meta-dot{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+
+/* RAISE BOX — sticky on scroll */
+.raise-sticky{position:sticky;top:70px;z-index:50;background:rgba(8,12,16,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 60px;max-width:100%}
+.raise-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.raise-progress-wrap{flex:1;min-width:200px}
+.raise-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+.raise-nums strong{color:var(--gold);font-weight:500}
+.raise-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.raise-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 1s ease}
+.raise-stats{display:flex;gap:20px}
+.rs{text-align:center}
+.rs-val{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);line-height:1}
+.rs-lbl{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px}
+.invest-now{padding:11px 28px;background:var(--gold);border:none;color:var(--dark);font-family:'Heebo',sans-serif;font-size:13px;font-weight:500;letter-spacing:0.08em;cursor:pointer;transition:opacity 0.2s;white-space:nowrap}
+.invest-now:hover{opacity:0.85}
+
+/* CONTENT GRID */
+.content-grid{max-width:1100px;margin:0 auto;padding:36px 60px 80px;display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+
+/* LEFT COLUMN */
+.section{margin-bottom:20px}
+.sbox{background:var(--dark-2);border:1px solid var(--border)}
+.sh{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.sh-title{font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.sh-title em{color:var(--gold);font-style:normal}
+.sb{padding:20px}
+
+/* PHOTOS */
+.photos-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:160px 160px;gap:6px;margin-bottom:20px}
+.photo{background:var(--dark-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.photo.main{grid-row:1/3}
+.photo-label{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* STATS */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.kpi{background:var(--dark-2);padding:16px;text-align:center}
+.kpi-val{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:3px}
+.kpi-lbl{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+.kpi-chg{font-size:10px;margin-top:3px}
+.kpi-chg.up{color:var(--green)}.kpi-chg.dn{color:var(--red)}
+
+/* SIGMA */
+.sigma-section{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.sigma-ring-big{width:88px;height:88px;border-radius:50%;border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.sig-big{font-family:'Playfair Display',serif;font-size:30px;color:var(--gold);line-height:1}
+.sig-u{font-size:9px;color:var(--muted);letter-spacing:0.1em}
+.sigma-details{flex:1;display:flex;flex-direction:column;gap:8px}
+.sig-row{display:flex;align-items:center;gap:10px}
+.sig-lbl{font-size:11px;color:var(--muted);width:110px;flex-shrink:0;text-align:right}
+.sig-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.sig-fill{height:100%;background:var(--gold);border-radius:2px}
+.sig-val{font-size:11px;color:var(--gold);width:24px;text-align:left}
+
+/* GROWTH PLAN PREVIEW */
+.gplan-list{display:flex;flex-direction:column;gap:0}
+.gp-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.gp-item:last-child{border-bottom:none}
+.gp-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;flex-shrink:0;margin-top:2px}
+.gp-dot.done{background:var(--gold);color:var(--dark)}
+.gp-dot.active{border:1px solid var(--gold);color:var(--gold)}
+.gp-dot.next{border:1px solid var(--border);color:var(--muted)}
+.gp-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.gp-impact{font-size:11px;color:var(--green)}
+.gp-status{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+
+/* RIGHT COLUMN — INVEST BOX */
+.invest-box{background:var(--dark-2);border:1px solid var(--bb);position:sticky;top:130px}
+.ib-head{padding:20px;border-bottom:1px solid var(--border)}
+.ib-label{font-size:9px;letter-spacing:0.18em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.ib-amount{font-family:'Playfair Display',serif;font-size:30px;color:var(--gold);margin-bottom:4px}
+.ib-note{font-size:11px;color:var(--muted)}
+.ib-body{padding:20px}
+.ib-field{margin-bottom:16px}
+.ib-field label{font-size:10px;font-weight:500;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:6px}
+.ib-input{width:100%;padding:11px 14px;background:var(--dark-3);border:1px solid var(--border);color:var(--text);font-family:'Heebo',sans-serif;font-size:14px;outline:none;direction:ltr;transition:border-color 0.2s}
+.ib-input:focus{border-color:var(--bb)}
+.ib-amounts{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.ib-quick{padding:6px 12px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Heebo',sans-serif;font-size:12px;cursor:pointer;transition:all 0.2s}
+.ib-quick:hover,.ib-quick.sel{border-color:var(--gold);color:var(--gold);background:var(--gp)}
+.ib-return{background:var(--dark-3);border:1px solid var(--border);padding:14px;margin-bottom:16px}
+.ib-ret-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0}
+.ib-ret-row span:first-child{color:var(--muted)}
+.ib-ret-row span:last-child{color:var(--gold);font-weight:500}
+.ib-submit{width:100%;padding:14px;background:var(--gold);border:none;color:var(--dark);font-family:'Heebo',sans-serif;font-size:13px;font-weight:500;letter-spacing:0.08em;cursor:pointer;transition:opacity 0.2s;margin-bottom:10px}
+.ib-submit:hover{opacity:0.85}
+.ib-disclaimer{font-size:10px;color:var(--muted);line-height:1.6;text-align:center}
+
+/* INVESTORS LIST */
+.inv-list{display:flex;flex-direction:column;gap:7px}
+.inv-row{display:flex;align-items:center;gap:10px;font-size:12px}
+.inv-avatar{width:26px;height:26px;border-radius:50%;background:var(--dark-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.inv-name{flex:1;color:var(--muted)}
+.inv-amount{color:var(--gold);font-weight:500}
+.inv-date{font-size:10px;color:var(--muted)}
+
+footer{position:relative;z-index:1;padding:18px 60px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);text-align:center;max-width:100%}
+
+@media(max-width:900px){
+  nav{padding:0 20px}
+  .hero{padding:90px 20px 0}
+  .raise-sticky{padding:12px 20px}
+  .content-grid{grid-template-columns:1fr;padding:24px 20px 60px}
+  .invest-box{position:relative;top:0}
+  .photos-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .photo.main{grid-row:auto}
+  footer{padding:18px 20px}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<nav>
+  <a href="index.html" class="logo">Cap<span>Bridge</span></a>
+  <div class="nav-r">
+    <div class="tag-live">● גיוס פעיל</div>
+    <a href="investor-onboarding.html" class="btn-back">← חזור לרשימת עסקים</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="biz-header">
+    <div class="biz-logo">🧸</div>
+    <div class="biz-info">
+      <div class="biz-sector">קמעונאות · צעצועים ומשחקים</div>
+      <div class="biz-name">צעצועי בועז</div>
+      <div class="biz-meta">
+        <div class="meta-item"><div class="meta-dot"></div>רחובות, מרכז</div>
+        <div class="meta-item"><div class="meta-dot"></div>פעיל מ-2016 (8 שנים)</div>
+        <div class="meta-item"><div class="meta-dot"></div>6 עובדים</div>
+        <div class="meta-item" style="color:var(--green)"><div class="meta-dot" style="background:var(--green)"></div>עבר בדיקת נאותות ✓</div>
+      </div>
+    </div>
+    <!-- SIGMA BADGE IN HEADER -->
+    <div style="text-align:center;flex-shrink:0">
+      <div style="width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 6px">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);line-height:1">3.8</div>
+        <div style="font-size:8px;color:var(--muted);letter-spacing:0.1em">σ</div>
+      </div>
+      <div style="font-size:8px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Six Sigma</div>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY RAISE BAR -->
+<div class="raise-sticky">
+  <div class="raise-inner">
+    <div class="raise-progress-wrap">
+      <div class="raise-nums">
+        <span><strong>₪204,400</strong> גויס מתוך ₪280,000</span>
+        <span style="color:var(--gold);font-weight:500">73%</span>
+      </div>
+      <div class="raise-bar"><div class="raise-fill" id="mainBar" style="width:0"></div></div>
+    </div>
+    <div class="raise-stats">
+      <div class="rs"><div class="rs-val">31</div><div class="rs-lbl">משקיעים</div></div>
+      <div class="rs"><div class="rs-val">18</div><div class="rs-lbl">ימים נותרו</div></div>
+      <div class="rs"><div class="rs-val">₪500</div><div class="rs-lbl">מינימום</div></div>
+    </div>
+    <button class="invest-now" onclick="document.getElementById('investInput').focus();document.getElementById('investInput').scrollIntoView({behavior:'smooth'})">השקע עכשיו ←</button>
+  </div>
+</div>
+
+<!-- CONTENT GRID -->
+<div class="content-grid">
+
+  <!-- LEFT: MAIN CONTENT -->
+  <div>
+
+    <!-- PHOTOS -->
+    <div class="photos-grid">
+      <div class="photo main" style="font-size:56px">🏪</div>
+      <div class="photo" style="font-size:36px">🧸</div>
+      <div class="photo" style="font-size:36px">🎮</div>
+      <div class="photo" style="font-size:36px">👨‍👩‍👧</div>
+      <div class="photo" style="font-size:36px">🎁</div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="sbox section">
+      <div class="sh"><div class="sh-title">על <em>העסק</em></div></div>
+      <div class="sb">
+        <p style="font-size:14px;font-weight:300;line-height:1.8;color:var(--text);margin-bottom:16px">
+          צעצועי בועז היא חנות צעצועים ומשחקים ותיקה ברחובות עם 8 שנות פעילות, לקוחות נאמנים, ורווחיות מוכחת. אנחנו מתמחים בצעצועי איכות ובשירות אישי שרשתות הגדולות לא יכולות לתת.
+        </p>
+        <p style="font-size:14px;font-weight:300;line-height:1.8;color:var(--muted)">
+          <strong style="color:var(--text);font-weight:500">מטרת הגיוס:</strong> פתיחת סניף שני בנס ציונה — אזור עם ביקוש גבוה ואפס תחרות ישירה. הסניף החדש צפוי להגדיל את המחזור ב-60% תוך שנה.
+        </p>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="sbox section">
+      <div class="sh"><div class="sh-title">מדדים <em>כספיים</em></div><div style="font-size:10px;color:var(--muted)">מאומת על ידי רו"ח CapBridge</div></div>
+      <div style="border-bottom:1px solid var(--border)">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">₪890K</div><div class="kpi-lbl">מחזור שנתי</div><div class="kpi-chg up">↑ 12% משנה קודמת</div></div>
+          <div class="kpi"><div class="kpi-val">₪142K</div><div class="kpi-lbl">רווח תפעולי</div><div class="kpi-chg up">↑ 18%</div></div>
+          <div class="kpi"><div class="kpi-val">38%</div><div class="kpi-lbl">שולי רווח גולמי</div><div class="kpi-chg up">↑ 3%</div></div>
+          <div class="kpi"><div class="kpi-val">8</div><div class="kpi-lbl">שנות פעילות</div><div class="kpi-chg" style="color:var(--green)">ניסיון מוכח</div></div>
+          <div class="kpi"><div class="kpi-val">₪0</div><div class="kpi-lbl">חוב קיים</div><div class="kpi-chg up">נקי לחלוטין</div></div>
+          <div class="kpi"><div class="kpi-val">4.8★</div><div class="kpi-lbl">דירוג גוגל</div><div class="kpi-chg up">127 ביקורות</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIX SIGMA -->
+    <div class="sbox section">
+      <div class="sh"><div class="sh-title">ניתוח <em>Six Sigma</em></div><div style="font-size:10px;color:var(--muted)">אלגוריתם CapBridge</div></div>
+      <div class="sb">
+        <div class="sigma-section">
+          <div class="sigma-ring-big">
+            <div class="sig-big">3.8</div>
+            <div class="sig-u">σ</div>
+          </div>
+          <div class="sigma-details">
+            <div class="sig-row"><div class="sig-lbl">תיעוד תהליכים</div><div class="sig-track"><div class="sig-fill" style="width:40%"></div></div><div class="sig-val">2/5</div></div>
+            <div class="sig-row"><div class="sig-lbl">עצמאות תפעולית</div><div class="sig-track"><div class="sig-fill" style="width:60%"></div></div><div class="sig-val">3/5</div></div>
+            <div class="sig-row"><div class="sig-lbl">שביעות לקוחות</div><div class="sig-track"><div class="sig-fill" style="width:80%"></div></div><div class="sig-val">4/5</div></div>
+            <div class="sig-row"><div class="sig-lbl">טכנולוגיה</div><div class="sig-track"><div class="sig-fill" style="width:40%"></div></div><div class="sig-val">2/5</div></div>
+            <div class="sig-row"><div class="sig-lbl">שרשרת אספקה</div><div class="sig-track"><div class="sig-fill" style="width:40%"></div></div><div class="sig-val">2/5</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px 14px;background:var(--dark-3);border-right:2px solid var(--gold-dim);font-size:12px;font-weight:300;color:var(--muted);line-height:1.7">
+          הציון הנוכחי 3.8σ — עם יישום תכנית הצמיחה המלאה, הציון צפוי לעלות ל-4.5σ תוך 12 חודשים. עלייה זו משפרת את ערך העסק ואת יכולת ההחזר למשקיעים.
+        </div>
+      </div>
+    </div>
+
+    <!-- GROWTH PLAN PREVIEW -->
+    <div class="sbox section">
+      <div class="sh"><div class="sh-title">תכנית <em>הצמיחה</em></div><div style="font-size:10px;color:var(--green)">בתהליך יישום</div></div>
+      <div class="sb">
+        <div class="gplan-list">
+          <div class="gp-item">
+            <div class="gp-dot done">✓</div>
+            <div>
+              <div class="gp-title">ניתוח מצב קיים ואיפיון</div>
+              <div class="gp-status" style="color:var(--green)">הושלם</div>
+            </div>
+          </div>
+          <div class="gp-item">
+            <div class="gp-dot active">2</div>
+            <div>
+              <div class="gp-title">תיעוד תהליכים וסטנדרטיזציה</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+                <div style="flex:1;height:2px;background:var(--border);border-radius:1px;overflow:hidden;max-width:120px"><div style="height:100%;width:60%;background:var(--gold);border-radius:1px"></div></div>
+                <div class="gp-status">60% הושלם</div>
+              </div>
+              <div class="gp-impact">↑ חיסכון 20–30% בשעות ניהול</div>
+            </div>
+          </div>
+          <div class="gp-item">
+            <div class="gp-dot next">3</div>
+            <div>
+              <div class="gp-title">מעבר למערכת ניהול דיגיטלית</div>
+              <div class="gp-status">הצעד הבא</div>
+              <div class="gp-impact">↑ חיסכון 20+ שעות/שבוע</div>
+            </div>
+          </div>
+          <div class="gp-item">
+            <div class="gp-dot next">4</div>
+            <div>
+              <div class="gp-title">אופטימיזציה שרשרת האספקה</div>
+              <div class="gp-status">עתידי</div>
+              <div class="gp-impact">↑ הפחתת עלויות רכש 25–35%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT INVESTORS -->
+    <div class="sbox section">
+      <div class="sh"><div class="sh-title">משקיעים <em>אחרונים</em></div><div style="font-size:10px;color:var(--muted)">31 בסך הכל</div></div>
+      <div class="sb">
+        <div class="inv-list">
+          <div class="inv-row"><div class="inv-avatar">ד</div><div class="inv-name">דני ל.</div><div class="inv-amount">₪5,000</div><div class="inv-date">לפני 2 שעות</div></div>
+          <div class="inv-row"><div class="inv-avatar">ר</div><div class="inv-name">רונית מ.</div><div class="inv-amount">₪12,000</div><div class="inv-date">אתמול</div></div>
+          <div class="inv-row"><div class="inv-avatar">א</div><div class="inv-name">אבי ש.</div><div class="inv-amount">₪3,500</div><div class="inv-date">לפני 2 ימים</div></div>
+          <div class="inv-row"><div class="inv-avatar">מ</div><div class="inv-name">משקיע אנונימי</div><div class="inv-amount">₪25,000</div><div class="inv-date">לפני 3 ימים</div></div>
+          <div class="inv-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px">
+            <div style="font-size:11px;color:var(--muted)">+ 27 משקיעים נוספים</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: INVEST BOX -->
+  <div>
+    <div class="invest-box">
+      <div class="ib-head">
+        <div class="ib-label">השקע בצעצועי בועז</div>
+        <div class="ib-amount">₪75,600 נותרו</div>
+        <div class="ib-note">מתוך יעד ₪280,000 · סוגר ב-18 ימים</div>
+      </div>
+      <div class="ib-body">
+
+        <div class="ib-field">
+          <label>סכום השקעה</label>
+          <input class="ib-input" type="number" id="investInput" placeholder="₪ 5,000" oninput="calcReturn(this.value)">
+        </div>
+
+        <div class="ib-amounts">
+          <button class="ib-quick" onclick="setInv(1000)">₪1,000</button>
+          <button class="ib-quick" onclick="setInv(5000)">₪5,000</button>
+          <button class="ib-quick" onclick="setInv(10000)">₪10,000</button>
+          <button class="ib-quick" onclick="setInv(25000)">₪25,000</button>
+        </div>
+
+        <div class="ib-return">
+          <div class="ib-ret-row"><span>תשואה שנתית משוערת</span><span id="retPct">22%</span></div>
+          <div class="ib-ret-row"><span>החזר שנתי צפוי</span><span id="retAmt">₪1,100</span></div>
+          <div class="ib-ret-row"><span>החזר על 3 שנים</span><span id="ret3yr">₪3,300</span></div>
+          <div class="ib-ret-row"><span>מינימום כניסה</span><span>₪500</span></div>
+        </div>
+
+        <button class="ib-submit" onclick="invest()">השקע עכשיו ←</button>
+        <div class="ib-disclaimer">CapBridge מחזיק את הכספים בנאמנות עד השלמת הגיוס. השקעה כרוכה בסיכון.</div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="sbox" style="margin-top:16px">
+      <div class="sh"><div class="sh-title">מסמכים <em>מאומתים</em></div></div>
+      <div class="sb" style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+          <span style="color:var(--green)">✓</span><span style="flex:1;color:var(--muted)">דוח רווח והפסד 2024</span>
+          <span style="font-size:10px;color:var(--gold);cursor:pointer">צפה</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+          <span style="color:var(--green)">✓</span><span style="flex:1;color:var(--muted)">מאזן 2023–2024</span>
+          <span style="font-size:10px;color:var(--gold);cursor:pointer">צפה</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+          <span style="color:var(--green)">✓</span><span style="flex:1;color:var(--muted)">אישור ניהול ספרים</span>
+          <span style="font-size:10px;color:var(--gold);cursor:pointer">צפה</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+          <span style="color:var(--green)">✓</span><span style="flex:1;color:var(--muted)">חוזה שכירות — חנות קיימת</span>
+          <span style="font-size:10px;color:var(--gold);cursor:pointer">צפה</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPBRIDGE STAMP -->
+    <div style="margin-top:16px;padding:14px;border:1px solid var(--border);background:var(--dark-2);display:flex;gap:12px;align-items:center">
+      <div style="font-size:24px">🛡</div>
+      <div>
+        <div style="font-size:12px;font-weight:500;margin-bottom:3px">אושר על ידי CapBridge</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5">בדיקת נאותות מלאה · ניתוח כספי מאומת · תכנית צמיחה פעילה</div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- end content-grid -->
+
+<footer>© 2025 CapBridge · השקעה כרוכה בסיכון · לא ייעוץ פיננסי · כל הזכויות שמורות</footer>
+
+<script>
+// Animate raise bar on load
+setTimeout(() => {
+  document.getElementById('mainBar').style.width = '73%';
+}, 300);
+
+function setInv(val) {
+  document.getElementById('investInput').value = val;
+  document.querySelectorAll('.ib-quick').forEach(b => b.classList.remove('sel'));
+  event.target.classList.add('sel');
+  calcReturn(val);
+}
+
+function calcReturn(val) {
+  const amt = parseInt(val) || 0;
+  const rate = 0.22;
+  const annual = Math.round(amt * rate);
+  const three = annual * 3;
+  document.getElementById('retAmt').textContent = amt ? '₪' + annual.toLocaleString('he-IL') : '—';
+  document.getElementById('ret3yr').textContent = amt ? '₪' + three.toLocaleString('he-IL') : '—';
+  document.getElementById('retPct').textContent = '22%';
+}
+
+function invest() {
+  const val = parseInt(document.getElementById('investInput').value) || 0;
+  if (val < 500) { alert('סכום מינימלי להשקעה הוא ₪500'); return; }
+  alert(`✓ מעבר לאישור השקעה של ₪${val.toLocaleString('he-IL')} בצעצועי בועז`);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapBridge — פלטפורמת השקעות לעסקים קטנים</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #E8D5B0;
+    --gold-dim: #7A5E35;
+    --dark: #080C10;
+    --dark-2: #0E1419;
+    --dark-3: #141C24;
+    --dark-4: #1C2633;
+    --text: #E8E4DC;
+    --text-muted: #8A8A8A;
+    --border: rgba(201,169,110,0.15);
+    --border-bright: rgba(201,169,110,0.35);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    direction: rtl;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(201,169,110,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,169,110,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .bg-glow {
+    position: fixed; top: -20%; right: -10%; width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(201,169,110,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+    animation: pulse 8s ease-in-out infinite;
+  }
+  .bg-glow-2 {
+    position: fixed; bottom: -20%; left: -10%; width: 50vw; height: 50vw;
+    background: radial-gradient(circle, rgba(30,80,160,0.08) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 20px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(20px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .logo span { color: var(--text); font-weight: 400; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    font-size: 13px; font-weight: 300; letter-spacing: 0.08em;
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-btn {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.12em;
+    color: var(--dark); background: var(--gold);
+    border: none; padding: 10px 24px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .nav-btn:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 140px 60px 80px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 40px; height: 1px; background: var(--gold);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 400; line-height: 1.1;
+    max-width: 800px; margin-bottom: 24px;
+  }
+  .hero h1 em {
+    font-style: italic; color: var(--gold);
+  }
+  .hero-sub {
+    font-size: 17px; font-weight: 300; line-height: 1.8;
+    color: var(--text-muted); max-width: 520px; margin-bottom: 52px;
+  }
+  .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-gold {
+    font-size: 13px; font-weight: 500; letter-spacing: 0.1em;
+    color: var(--dark); background: var(--gold);
+    border: none; padding: 16px 36px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-gold:hover { opacity: 0.85; }
+  .btn-ghost {
+    font-size: 13px; font-weight: 400; letter-spacing: 0.1em;
+    color: var(--gold); background: transparent;
+    border: 1px solid var(--border-bright); padding: 16px 36px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-ghost:hover { background: rgba(201,169,110,0.07); }
+
+  /* decorative line */
+  .hero-line {
+    position: absolute; left: 60px; top: 140px; bottom: 80px;
+    width: 1px; background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+    opacity: 0.4;
+  }
+
+  /* ── DASHBOARD STRIP ── */
+  .dashboard {
+    position: relative; z-index: 1;
+    padding: 64px 60px;
+    border-bottom: 1px solid var(--border);
+    background: var(--dark-2);
+  }
+  .section-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.25em;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 40px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .stat-card {
+    background: var(--dark-2);
+    padding: 32px 28px;
+    transition: background 0.2s;
+  }
+  .stat-card:hover { background: var(--dark-3); }
+  .stat-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.18em;
+    color: var(--text-muted); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 400; color: var(--gold);
+    line-height: 1; margin-bottom: 6px;
+  }
+  .stat-note {
+    font-size: 11px; color: var(--text-muted);
+  }
+  .stat-note.up { color: #4CAF7D; }
+
+  /* ── ABOUT ── */
+  .about {
+    position: relative; z-index: 1;
+    padding: 100px 60px;
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center;
+  }
+  .about h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 400; line-height: 1.2; margin-bottom: 24px;
+  }
+  .about h2 em { font-style: italic; color: var(--gold); }
+  .about p {
+    font-size: 15px; font-weight: 300; line-height: 1.9;
+    color: var(--text-muted); margin-bottom: 16px;
+  }
+  .about-pillars { display: flex; flex-direction: column; gap: 1px; }
+  .pillar {
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    transition: border-color 0.2s;
+  }
+  .pillar:hover { border-color: var(--border-bright); }
+  .pillar-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px; color: var(--gold); letter-spacing: 0.2em;
+    margin-bottom: 10px;
+  }
+  .pillar-title {
+    font-size: 15px; font-weight: 500; margin-bottom: 6px;
+  }
+  .pillar-text {
+    font-size: 13px; font-weight: 300; color: var(--text-muted); line-height: 1.7;
+  }
+
+  /* ── TWO PATHS ── */
+  .paths {
+    position: relative; z-index: 1;
+    padding: 100px 60px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .path-card {
+    background: var(--dark);
+    padding: 64px 52px;
+    display: flex; flex-direction: column;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+  .path-card:hover { background: var(--dark-3); }
+  .path-icon {
+    width: 48px; height: 48px; margin-bottom: 32px;
+    border: 1px solid var(--border-bright);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .path-tag {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.2em;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 16px;
+  }
+  .path-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 400; line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .path-desc {
+    font-size: 14px; font-weight: 300; line-height: 1.8;
+    color: var(--text-muted); margin-bottom: 40px; flex: 1;
+  }
+  .path-features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; }
+  .feature-line {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; font-weight: 300; color: var(--text-muted);
+  }
+  .feature-line::before {
+    content: ''; width: 20px; height: 1px; background: var(--gold); flex-shrink: 0;
+  }
+  .path-cta {
+    align-self: flex-start;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.12em;
+    color: var(--dark); background: var(--gold);
+    border: none; padding: 14px 32px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .path-cta:hover { opacity: 0.85; }
+  .path-cta.ghost {
+    color: var(--gold); background: transparent;
+    border: 1px solid var(--border-bright);
+  }
+  .path-cta.ghost:hover { background: rgba(201,169,110,0.07); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    padding: 40px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap; gap: 16px;
+  }
+  footer .logo { font-size: 18px; }
+  .footer-note {
+    font-size: 11px; color: var(--text-muted); font-weight: 300;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.8s ease forwards; }
+  .fade-up-2 { animation: fadeUp 0.8s 0.15s ease both; }
+  .fade-up-3 { animation: fadeUp 0.8s 0.3s ease both; }
+  .fade-up-4 { animation: fadeUp 0.8s 0.45s ease both; }
+
+  /* counter animation */
+  .count { display: inline-block; }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 120px 24px 60px; }
+    .hero-line { display: none; }
+    .dashboard { padding: 48px 24px; }
+    .about { padding: 60px 24px; grid-template-columns: 1fr; gap: 40px; }
+    .paths { padding: 0; grid-template-columns: 1fr; }
+    .path-card { padding: 48px 28px; }
+    footer { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-glow-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Cap<span>Bridge</span></div>
+  <div class="nav-links">
+    <a href="#about">אודות</a>
+    <a href="#investors">למשקיעים</a>
+    <a href="#businesses">לעסקים</a>
+  </div>
+  <button class="nav-btn" onclick="window.location.href='login.html'">כניסה</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-line"></div>
+  <div class="hero-eyebrow fade-up">השקעות אלטרנטיביות · ישראל</div>
+  <h1 class="fade-up-2">
+    הכסף שלך עובד<br>
+    <em>בשכונה שלך</em>
+  </h1>
+  <p class="hero-sub fade-up-3">
+    פלטפורמה יוקרתית שמחברת בין משקיעים פרטיים לעסקים קטנים ובינוניים.
+    בדיקת נאותות מלאה, ניתוח Six Sigma מובנה, תשואה שהבנקים לא יציעו לך.
+  </p>
+  <div class="hero-ctas fade-up-4">
+    <button class="btn-gold" onclick="window.location.href='investor-onboarding.html'">אני רוצה להשקיע</button>
+    <button class="btn-ghost" onclick="window.location.href='business-onboarding.html'">אני מחפש מימון לעסק</button>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard" id="about">
+  <div class="section-label">נתונים בזמן אמת</div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">הושקע עד כה</div>
+      <div class="stat-value">₪<span class="count" data-target="12.4" data-suffix="M">0</span></div>
+      <div class="stat-note up">↑ 34% מהרבעון הקודם</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">עסקים פעילים</div>
+      <div class="stat-value"><span class="count" data-target="84" data-suffix="">0</span></div>
+      <div class="stat-note">ב-12 תחומים שונים</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">משקיעים רשומים</div>
+      <div class="stat-value"><span class="count" data-target="2300" data-suffix="+">0</span></div>
+      <div class="stat-note">מ-28 ערים בישראל</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">תשואה שנתית ממוצעת</div>
+      <div class="stat-value"><span class="count" data-target="18" data-suffix="%">0</span></div>
+      <div class="stat-note up">מעל ממוצע השוק</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">עסקאות הושלמו</div>
+      <div class="stat-value"><span class="count" data-target="61" data-suffix="">0</span></div>
+      <div class="stat-note">עם החזר מלא למשקיעים</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about">
+  <div>
+    <h2>השקעה חכמה<br>במה שאתה <em>מאמין בו</em></h2>
+    <p>
+      CapBridge נוסדה מתוך אמונה פשוטה: עסקים קטנים הם עמוד השדרה של הכלכלה הישראלית, אבל הם לא מקבלים את ההון שמגיע להם.
+    </p>
+    <p>
+      אנחנו מביאים את כלי הניתוח של העסקים הגדולים — בדיקת נאותות, מיפוי תפעולי, ניתוח Six Sigma — ומיישמים אותם על החנות של בועז ועל המסעדה של רינה.
+    </p>
+  </div>
+  <div class="about-pillars">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">בדיקת נאותות מלאה</div>
+      <div class="pillar-text">כל עסק עובר בחינה פיננסית, משפטית ותפעולית לפני שעולה לפלטפורמה.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">ציון Six Sigma מובנה</div>
+      <div class="pillar-text">אלגוריתם ייחודי מנתח את היעילות התפעולית ומזהה פוטנציאל צמיחה.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">גמישות בסכומים</div>
+      <div class="pillar-text">מינימום ₪200 — השקעה רצינית לא שמורה רק לבעלי הון גדול.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="position:relative;z-index:1;padding:100px 60px;border-bottom:1px solid var(--border);background:var(--dark-2);">
+  <div class="section-label">מה שמייחד אותנו</div>
+  <div style="text-align:center;margin-bottom:64px;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(28px,3.5vw,44px);font-weight:400;line-height:1.2;margin-bottom:16px;">
+      לא רק כסף — <em style="font-style:italic;color:var(--gold)">שותף לצמיחה</em>
+    </h2>
+    <p style="font-size:15px;font-weight:300;color:var(--text-muted);max-width:560px;margin:0 auto;line-height:1.8;">
+      כל עסק שנכנס לפלטפורמה מקבל שלושה דברים שאף בנק לא יציע לו
+    </p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);">
+
+    <div style="background:var(--dark-2);padding:44px 36px;position:relative;overflow:hidden;">
+      <div style="font-family:'Playfair Display',serif;font-size:72px;font-weight:400;color:rgba(201,169,110,0.07);position:absolute;top:16px;right:24px;line-height:1;pointer-events:none;">01</div>
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;">הון</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:400;margin-bottom:14px;">גיוס חכם מהציבור</div>
+      <p style="font-size:13px;font-weight:300;color:var(--text-muted);line-height:1.8;">
+        בדיקת נאותות מלאה, ציון Six Sigma, ופרופיל עסקי שמושך משקיעים רציניים. הכסף מגיע מהר יותר מהבנק ובתנאים טובים יותר.
+      </p>
+    </div>
+
+    <div style="background:var(--dark-3);padding:44px 36px;position:relative;overflow:hidden;border-right:1px solid var(--border-bright);border-left:1px solid var(--border-bright);">
+      <div style="font-family:'Playfair Display',serif;font-size:72px;font-weight:400;color:rgba(201,169,110,0.07);position:absolute;top:16px;right:24px;line-height:1;pointer-events:none;">02</div>
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;">מפת דרכים</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:400;margin-bottom:14px;">תהליך צמיחה מותאם אישית</div>
+      <p style="font-size:13px;font-weight:300;color:var(--text-muted);line-height:1.8;">
+        האלגוריתם שלנו — שנבנה עם יועצים עסקיים מובילים — מנתח את העסק ומייצר צעדים פשוטים וברורים לצמיחה. לא עצות כלליות, תוכנית פעולה קונקרטית.
+      </p>
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:300;color:var(--text-muted);">
+          <div style="width:16px;height:1px;background:var(--gold);flex-shrink:0;"></div>ניתוח תפעולי עמוק
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:300;color:var(--text-muted);">
+          <div style="width:16px;height:1px;background:var(--gold);flex-shrink:0;"></div>זיהוי צווארי בקבוק
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:300;color:var(--text-muted);">
+          <div style="width:16px;height:1px;background:var(--gold);flex-shrink:0;"></div>יעדים ומדדי הצלחה
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--dark-2);padding:44px 36px;position:relative;overflow:hidden;">
+      <div style="font-family:'Playfair Display',serif;font-size:72px;font-weight:400;color:rgba(201,169,110,0.07);position:absolute;top:16px;right:24px;line-height:1;pointer-events:none;">03</div>
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;">כוח קנייה</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:400;margin-bottom:14px;">גישה לרשת הספקים</div>
+      <p style="font-size:13px;font-weight:300;color:var(--text-muted);line-height:1.8;">
+        עשרות עסקים שפועלים יחד יוצרים כוח רכישה של חברה גדולה. אנחנו מנהלים משא ומתן עם ספקים ומוסרים לך הצעות מחיר שלא תקבל לבד.
+      </p>
+      <div style="margin-top:20px;padding:16px;border:1px solid var(--border-bright);background:rgba(201,169,110,0.04);">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">חיסכון ממוצע לעסק</div>
+        <div style="font-family:'Playfair Display',serif;font-size:28px;color:var(--gold);">15–30%</div>
+        <div style="font-size:11px;color:var(--text-muted);">בעלויות תפעול ורכש</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TWO PATHS -->
+<section class="paths">
+
+  <div class="path-card" id="investors">
+    <div class="path-icon">◈</div>
+    <div class="path-tag">למשקיעים</div>
+    <div class="path-title">בנה תיק<br>מגוון ורווחי</div>
+    <div class="path-desc">
+      השקע בעסקים מאומתים, עקוב אחרי הביצועים בזמן אמת, וקבל דיווחי רבעון שקופים. פיזור בין עשרות עסקים מפחית סיכון ומגדיל פוטנציאל.
+    </div>
+    <div class="path-features">
+      <div class="feature-line">כניסה מ-₪200 בלבד</div>
+      <div class="feature-line">דשבורד ניהול מלא</div>
+      <div class="feature-line">תשואה ממוצעת 18% שנתי</div>
+      <div class="feature-line">ניתוח סיכונים מובנה</div>
+      <div class="feature-line">דיווח רבעוני שקוף</div>
+    </div>
+    <button class="path-cta" onclick="window.location.href='investor-onboarding.html'">הצטרף כמשקיע</button>
+  </div>
+
+  <div class="path-card" id="businesses" style="background: var(--dark-2);">
+    <div class="path-icon">◇</div>
+    <div class="path-tag">לבעלי עסקים</div>
+    <div class="path-title">גייס הון<br>בלי הבנק</div>
+    <div class="path-desc">
+      הגש בקשה, עבור בדיקת נאותות, וקבל גישה לאלפי משקיעים שמחפשים בדיוק את מה שאתה מציע. תהליך מהיר, שקוף, ובלי ריבית בנקאית.
+    </div>
+    <div class="path-features">
+      <div class="feature-line">תהליך הגשה פשוט</div>
+      <div class="feature-line">בדיקת נאותות ללא עלות</div>
+      <div class="feature-line">גיוס תוך שבועות</div>
+      <div class="feature-line">ניתוח ושיפור תפעולי</div>
+      <div class="feature-line">קהל משקיעים מוכן</div>
+    </div>
+    <button class="path-cta ghost" onclick="window.location.href='business-onboarding.html'">הגש את העסק שלך</button>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Cap<span>Bridge</span></div>
+  <div class="footer-note">© 2025 CapBridge · השקעה כרוכה בסיכון · לא ייעוץ פיננסי · כל הזכויות שמורות</div>
+</footer>
+
+<script>
+// Counter animation
+function animateCounter(el) {
+  const target = parseFloat(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const isDecimal = target % 1 !== 0;
+  const duration = 1800;
+  const start = performance.now();
+  function step(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const value = target * eased;
+    el.textContent = (isDecimal ? value.toFixed(1) : Math.floor(value).toLocaleString()) + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.count').forEach(animateCounter);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.stats-grid').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
